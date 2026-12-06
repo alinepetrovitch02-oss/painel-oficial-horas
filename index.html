@@ -53,6 +53,19 @@ button:disabled{opacity:.55;cursor:wait}
 .rank.bonus .label{color:#f5d477}
 .rank.bonus .big{color:#ffd770;text-shadow:0 0 14px #d8ac4366}
 .rank.bonus .sub{color:#e6d3a0}
+.rank.december{background:linear-gradient(145deg,#173a4d,#10222e 70%);border:1px solid #4fa3d1;box-shadow:0 0 18px #4fa3d122,inset 0 1px 0 #ffffff14;min-height:132px;grid-column:1/-1}
+.rank.december .label{color:#9fd6f2;font-size:13px}.rank.december .big{color:#ffffff;font-size:40px;margin:8px 0 3px}.rank.december .sub{color:#c6e3f2;font-size:11px}
+.dec-detail{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.dec-chip{font-size:10px;padding:4px 9px;border-radius:99px;background:#ffffff14;border:1px solid #ffffff22;color:#e6f2f9}
+.dec-info{margin:10px 2px 0;font-size:10px;line-height:1.45;color:#aeb1ba}.dec-info b{color:#dfe2ea}
+.pp-item{flex-wrap:wrap}.pp-hours{flex-basis:100%;display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:6px;padding-top:7px;border-top:1px solid #ffffff1f;font-size:10px;line-height:1.35}.pp-hours span{display:block;color:#e6d3a0}.pp-hours span b{font-weight:700}.pp-hours .h-ok b{color:#77d9a0}.pp-hours .h-pen b{color:#f5d477}.pp-hours .h-rej b{color:#ff929a}.pp-hours .h-tot b{color:#82c6ff}
+.pay-pending{margin-top:12px;background:#493817;border:1px solid #a8832d;border-radius:14px;padding:11px 12px;color:#f5d477}
+.pp-head{font-size:11px;font-weight:800;letter-spacing:.4px;margin-bottom:8px}
+.pp-item{display:flex;align-items:center;gap:8px;padding:9px 10px;background:#3a2c11;border-radius:10px;margin-top:6px}
+.pp-item .pp-text{flex:1;min-width:0}.pp-item strong{display:block;font-size:12px;color:#f5d477}.pp-item span.pp-sub{display:block;font-size:10px;color:#e6d3a0;line-height:1.35}
+.pp-item .pp-val{font-size:20px;font-weight:800;color:#ffd770;font-variant-numeric:tabular-nums}
+.pp-del{background:#6b2930;color:#ffdce0;border:1px solid #a94b55;border-radius:8px;padding:6px 9px;font-size:10px;font-weight:700;cursor:pointer;flex-shrink:0}
+.pp-note{font-size:9px;color:#d9c48a;margin:8px 2px 0;line-height:1.4}
+.restore{display:none;margin:10px 2px 0;font-size:10px;color:#f5d477;background:none;border:0;text-decoration:underline;cursor:pointer;padding:0}
 footer{text-align:center;color:#92949c;font-size:9px;line-height:1.5;margin:13px 4px 2px}.footer-summary{margin:0 2px 8px;color:#aeb1ba;font-size:9px;line-height:1.45}.footer-summary strong{display:block;color:#c4c6cd;font-size:10px;font-weight:700;margin-bottom:2px}
 @media(max-width:380px){body{padding:10px}main{padding:11px}.big{font-size:22px}.card{padding:10px}.period{font-size:9px}}
 </style>
@@ -88,9 +101,13 @@ footer{text-align:center;color:#92949c;font-size:9px;line-height:1.5;margin:13px
     <article class="card green"><div class="label">ACEITO</div><div id="approved" class="big">—</div><div id="approvedMinutes" class="minutes">— min</div><div class="sub">Aceitas pela revisão</div></article>
     <article class="card yellow"><div class="label">PENDENTE</div><div id="pending" class="big">—</div><div id="pendingMinutes" class="minutes">— min</div><div class="sub">Aguardando revisão</div></article>
     <article class="card red"><div class="label">REJEITADO</div><div id="rejected" class="big">—</div><div id="rejectedMinutes" class="minutes">— min</div><div class="sub">Não aprovadas</div></article>
-    <article class="card rank"><div class="label">POSIÇÃO NOVEMBER</div><div id="rank" class="big">—</div><div id="rankTotal" class="sub">November Leaderboard</div></article>
-    <article class="card rank bonus"><div class="label">🏆 RANKING DAY BÔNUS</div><div id="bonusRank" class="big">—</div><div id="bonusTotal" class="sub">10-Day Bonus · Nov 25 - Dec 4</div></article>
-  </section>
+</section>
+  <p id="decInfo" class="dec-info">Posição no December Leaderboard: —</p>
+  <section id="payPending" class="pay-pending"><div class="pp-head">PAGAMENTO PENDENTE</div>
+    <div id="ppNov" class="pp-item"><div class="pp-text"><strong>November Leaderboard</strong><span id="rankTotal" class="pp-sub">Resumo de novembro</span></div><div id="rank" class="pp-val">—</div><button type="button" class="pp-del" data-del="nov">Excluir</button><div id="novHours" class="pp-hours"><span>Horas de novembro indisponíveis</span></div></div>
+    <div id="ppBonus" class="pp-item"><div class="pp-text"><strong>🏆 Day Bônus</strong><span id="bonusTotal" class="pp-sub">10-Day Bonus · Nov 25 - Dec 4</span></div><div id="bonusRank" class="pp-val">—</div><button type="button" class="pp-del" data-del="bonus">Excluir</button></div>
+    <p class="pp-note">Quando receber o pagamento, toque em Excluir para tirar o item da tela.</p></section>
+  <button type="button" id="restore" class="restore">Mostrar itens excluídos</button>
 </section>
 <footer>
   <div class="footer-summary"><strong>Resumo da planilha oficial</strong><span>Consulte os dados atuais da planilha oficial da empresa. Esta consulta é independente do painel principal.</span></div>
@@ -119,7 +136,16 @@ async function lookup(email){
     document.getElementById("accountStatus").textContent=accountLabels[accountStatus]||"Indisponível";
     document.getElementById("accountDot").className="dot "+(accountStatus==="active"?"active":accountStatus==="inactive"?"inactive":"unknown");
     document.getElementById("rank").textContent=data.rank?"#"+data.rank:"Indisponível";
-    document.getElementById("rankTotal").textContent=data.rank?"Linha na aba November Leaderboard":"Posição não disponível para esta conta";
+    document.getElementById("rankTotal").textContent=data.rank?"Posição no November Leaderboard":"Posição não disponível para esta conta";
+    const decInfo=document.getElementById("decInfo"),dRank=Number(data.decemberRank),dTot=Number(data.decemberTotal);
+    if(data.decemberStatus==="ok"||Number.isFinite(dRank)&&dRank>0){decInfo.innerHTML="Posição no December Leaderboard: <b>#"+dRank+"</b>"+(Number.isFinite(dTot)&&dTot>0?" de "+dTot+" · entre os "+Math.max(1,Math.ceil(dRank/dTot*100))+"% primeiros":"")}
+    else if(data.decemberStatus==="not_found"){decInfo.textContent="Posição no December Leaderboard: você ainda não aparece"}
+    else{decInfo.textContent="Posição no December Leaderboard: indisponível no momento"}
+    const nv=data.november,hoursEl=document.getElementById("novHours");hoursEl.textContent="";
+    if(nv&&typeof nv==="object"){
+      const line=(cls,label,h,m)=>{const s=document.createElement("span");s.className=cls;const b=document.createElement("b");b.textContent=label+": "+(h??"—");s.appendChild(b);if(m!=null)s.appendChild(document.createTextNode(" ("+m+" min)"));hoursEl.appendChild(s)};
+      line("h-tot","Total",nv.totalHours,nv.totalMinutes);line("h-ok","Aceito",nv.approved,nv.approvedMinutes);line("h-pen","Pendente",nv.pending,nv.pendingMinutes);line("h-rej","Rejeitado",nv.rejected,nv.rejectedMinutes);
+    }else{const s=document.createElement("span");s.textContent="Horas de novembro indisponíveis no momento";hoursEl.appendChild(s)}
     const bonusEl=document.getElementById("bonusRank"),bonusSub=document.getElementById("bonusTotal");
     if(data.bonusStatus==="ok"){bonusEl.textContent="#"+data.bonusRank;bonusSub.textContent="de "+data.bonusTotal+" no Day Bônus";}
     else if(data.bonusStatus==="not_found"){bonusEl.textContent="—";bonusSub.textContent="Você ainda não aparece no Day Bônus";}
@@ -128,6 +154,24 @@ async function lookup(email){
   }catch(error){results.style.display="none";status(error.message||"Falha na consulta.",true)}
   finally{submitButton.disabled=false}
 }
+/* Itens de pagamento pendente: a pessoa exclui no dia em que receber o pagamento */
+const EXK="painelOficialItensExcluidosV1";
+function readEx(){try{const o=JSON.parse(localStorage.getItem(EXK));return o&&typeof o==="object"?o:{}}catch(e){return{}}}
+function writeEx(o){try{localStorage.setItem(EXK,JSON.stringify(o));return true}catch(e){alert("Não foi possível salvar esta escolha neste aparelho.");return false}}
+function applyEx(){
+  const ex=readEx();
+  document.getElementById("ppNov").style.display=ex.nov?"none":"";
+  document.getElementById("ppBonus").style.display=ex.bonus?"none":"";
+  document.getElementById("payPending").style.display=(ex.nov&&ex.bonus)?"none":"";
+  document.getElementById("restore").style.display=(ex.nov||ex.bonus)?"inline-block":"none";
+}
+document.querySelectorAll(".pp-del").forEach(b=>b.addEventListener("click",()=>{
+  const k=b.dataset.del,name=k==="nov"?"November Leaderboard":"Day Bônus";
+  if(!confirm("Excluir "+name+" da tela? Faça isso no dia em que receber o pagamento. Você pode mostrar de novo depois."))return;
+  const ex=readEx();ex[k]=true;if(writeEx(ex))applyEx();
+}));
+document.getElementById("restore").addEventListener("click",()=>{if(writeEx({}))applyEx()});
+applyEx();
 form.addEventListener("submit",e=>{e.preventDefault();const email=emailInput.value.trim().toLowerCase();if(email)lookup(email)});
 </script>
 </body>
