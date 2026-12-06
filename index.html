@@ -102,6 +102,7 @@ footer{text-align:center;color:#92949c;font-size:9px;line-height:1.5;margin:13px
     <article class="card yellow"><div class="label">PENDENTE</div><div id="pending" class="big">—</div><div id="pendingMinutes" class="minutes">— min</div><div class="sub">Aguardando revisão</div></article>
     <article class="card red"><div class="label">REJEITADO</div><div id="rejected" class="big">—</div><div id="rejectedMinutes" class="minutes">— min</div><div class="sub">Não aprovadas</div></article>
 </section>
+  <p id="decNote" class="dec-info" style="display:none">As horas de dezembro ainda não estão disponíveis na planilha. Os blocos acima ficam vazios até lá.</p>
   <p id="decInfo" class="dec-info">Posição no December Leaderboard: —</p>
   <section id="payPending" class="pay-pending"><div class="pp-head">PAGAMENTO PENDENTE</div>
     <div id="ppNov" class="pp-item"><div class="pp-text"><strong>November Leaderboard</strong><span id="rankTotal" class="pp-sub">Resumo de novembro</span></div><div id="rank" class="pp-val">—</div><button type="button" class="pp-del" data-del="nov">Excluir</button><div id="novHours" class="pp-hours"><span>Horas de novembro indisponíveis</span></div></div>
@@ -123,14 +124,19 @@ async function lookup(email){
     const response=await fetch("/api/consulta?nocache="+Date.now(),{method:"POST",headers:{"Content-Type":"application/json","Cache-Control":"no-cache"},cache:"no-store",body:JSON.stringify({email})});
     const data=await response.json();if(!response.ok)throw new Error(data.error||"Não foi possível realizar a consulta.");
     document.getElementById("resultEmail").textContent=data.email;
-    document.getElementById("approved").textContent=data.approved??"Indisponível";
-    document.getElementById("pending").textContent=data.pending??"Indisponível";
-    document.getElementById("rejected").textContent=data.rejected??"Indisponível";
-    document.getElementById("totalHours").textContent=data.totalHours??"Indisponível";
-    document.getElementById("approvedMinutes").textContent=data.approvedMinutes==null?"Indisponível":data.approvedMinutes+" min";
-    document.getElementById("pendingMinutes").textContent=data.pendingMinutes==null?"Indisponível":data.pendingMinutes+" min";
-    document.getElementById("rejectedMinutes").textContent=data.rejectedMinutes==null?"Indisponível":data.rejectedMinutes+" min";
-    document.getElementById("totalMinutes").textContent=data.totalMinutes==null?"Indisponível":data.totalMinutes+" min";
+    // Origem dos dados: "december" e "november" vindos da API; sem eles (API antiga), os valores atuais são de novembro.
+    const mainSrc=data.december?data.december:(data.november?data:null);
+    const novSrc=data.november?data.november:(data.december?null:data);
+    const S=mainSrc||{},hv=v=>v==null?"—":v,mm=v=>v==null?"— min":v+" min";
+    document.getElementById("approved").textContent=hv(S.approved);
+    document.getElementById("pending").textContent=hv(S.pending);
+    document.getElementById("rejected").textContent=hv(S.rejected);
+    document.getElementById("totalHours").textContent=hv(S.totalHours);
+    document.getElementById("approvedMinutes").textContent=mm(S.approvedMinutes);
+    document.getElementById("pendingMinutes").textContent=mm(S.pendingMinutes);
+    document.getElementById("rejectedMinutes").textContent=mm(S.rejectedMinutes);
+    document.getElementById("totalMinutes").textContent=mm(S.totalMinutes);
+    document.getElementById("decNote").style.display=mainSrc?"none":"block";
     const accountLabels={active:"Ativa",inactive:"Desativada",unknown:"Indisponível"};
     const accountStatus=data.accountStatus||"unknown";
     document.getElementById("accountStatus").textContent=accountLabels[accountStatus]||"Indisponível";
@@ -141,7 +147,7 @@ async function lookup(email){
     if(data.decemberStatus==="ok"||Number.isFinite(dRank)&&dRank>0){decInfo.innerHTML="Posição no December Leaderboard: <b>#"+dRank+"</b>"+(Number.isFinite(dTot)&&dTot>0?" de "+dTot+" · entre os "+Math.max(1,Math.ceil(dRank/dTot*100))+"% primeiros":"")}
     else if(data.decemberStatus==="not_found"){decInfo.textContent="Posição no December Leaderboard: você ainda não aparece"}
     else{decInfo.textContent="Posição no December Leaderboard: indisponível no momento"}
-    const nv=data.november,hoursEl=document.getElementById("novHours");hoursEl.textContent="";
+    const nv=novSrc,hoursEl=document.getElementById("novHours");hoursEl.textContent="";
     if(nv&&typeof nv==="object"){
       const line=(cls,label,h,m)=>{const s=document.createElement("span");s.className=cls;const b=document.createElement("b");b.textContent=label+": "+(h??"—");s.appendChild(b);if(m!=null)s.appendChild(document.createTextNode(" ("+m+" min)"));hoursEl.appendChild(s)};
       line("h-tot","Total",nv.totalHours,nv.totalMinutes);line("h-ok","Aceito",nv.approved,nv.approvedMinutes);line("h-pen","Pendente",nv.pending,nv.pendingMinutes);line("h-rej","Rejeitado",nv.rejected,nv.rejectedMinutes);
